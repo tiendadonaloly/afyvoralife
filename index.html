@@ -44,9 +44,7 @@ for(const x of [-.33,.33]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.09
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.2,12),skin);neck.position.set(0,1.99,0);player.add(neck);
 const collar=new THREE.Mesh(new THREE.ConeGeometry(.17,.16,4),mat(0xf1e8d5));collar.position.set(0,1.98,.12);collar.rotation.x=Math.PI;player.add(collar);
 const emblem=new THREE.Mesh(new THREE.CircleGeometry(.085,20),mat(0xf1c75b));emblem.position.set(.23,1.67,.405);player.add(emblem);
-for(const x of [-.19,.19]){const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.16,.43),mat(0xf3eee0));shoe.position.set(x,.12,.09);player.add(shoe);}
-
-const legs=[],arms=[];for(const x of [-.19,.19]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.65,4,8),pants);l.position.set(x,.62,0);player.add(l);legs.push(l)}for(const x of [-.52,.52]){let a=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,4,8),skin);a.position.set(x,1.55,0);a.rotation.z=x*.5;player.add(a);arms.push(a)}player.position.set(0,0,8);
+const legs=[],arms=[];for(const x of [-.19,.19]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.65,4,8),pants);l.position.set(x,.62,0);const foot=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),skin);foot.scale.set(1,.55,1.8);foot.position.set(0,-.48,.13);l.add(foot);player.add(l);legs.push(l)}for(const x of [-.52,.52]){let a=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,4,8),skin);a.position.set(x,1.55,0);a.rotation.z=x*.5;player.add(a);arms.push(a)}player.position.set(0,0,8);
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let yaw=0,drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
 let lang='es',playerName='Alex',elapsed=0;
