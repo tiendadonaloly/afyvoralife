@@ -15,14 +15,16 @@ document.querySelector('#start').addEventListener('click',()=>{
   document.querySelector('#introText').textContent='El motor 3D todavía no ha terminado de cargar. Comprueba tu conexión y vuelve a abrir esta página en Chrome.';
  }
 });
-window.addEventListener('error',()=>{
+window.addEventListener('error',(event)=>{
  if(!window.__afyGameReady){
-  document.querySelector('#introText').textContent='No se pudo cargar el mundo 3D. Comprueba tu conexión a Internet y vuelve a cargar la página.';
+  const detail=event.message||'Error al cargar un archivo JavaScript';
+  document.querySelector('#introText').textContent='Error técnico: '+detail;
  }
 });
-window.addEventListener('unhandledrejection',()=>{
+window.addEventListener('unhandledrejection',(event)=>{
  if(!window.__afyGameReady){
-  document.querySelector('#introText').textContent='Hubo un problema al iniciar el mundo 3D. Recarga la página e inténtalo de nuevo.';
+  const detail=event.reason?.message||String(event.reason||'Error desconocido');
+  document.querySelector('#introText').textContent='Error técnico al iniciar: '+detail;
  }
 });
 </script>
