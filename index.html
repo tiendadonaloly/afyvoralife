@@ -87,7 +87,7 @@ function landmark(label,x,z,color){
 landmark('MERCADO DEL BARRIO',-59,-23,0xe7b94f);
 landmark('CENTRO CULTURAL',59,28,0xd77e68);
 landmark('PARQUE DE LA AMISTAD',-59,55,0x4f9568);
-\nfunction palm(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,5,7),mat(0x8a6743));trunk.position.set(x,2.5,z);scene.add(trunk);for(let i=0;i<7;i++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.28,4,5),mat(0x347b50));leaf.position.set(x+Math.cos(i*Math.PI/3.5)*1.25,5,z+Math.sin(i*Math.PI/3.5)*1.25);leaf.rotation.z=Math.PI/2-Math.cos(i*Math.PI/3.5)*.45;scene.add(leaf)}}
+function palm(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,5,7),mat(0x8a6743));trunk.position.set(x,2.5,z);scene.add(trunk);for(let i=0;i<7;i++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.28,4,5),mat(0x347b50));leaf.position.set(x+Math.cos(i*Math.PI/3.5)*1.25,5,z+Math.sin(i*Math.PI/3.5)*1.25);leaf.rotation.z=Math.PI/2-Math.cos(i*Math.PI/3.5)*.45;scene.add(leaf)}}
 for(let z=-78;z<82;z+=13){palm(-9.3,z);palm(9.3,z+5)}
 let sea=new THREE.Mesh(new THREE.PlaneGeometry(220,38),mat(0x38a9c2));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.03,-103);scene.add(sea);
 let plaza=new THREE.Mesh(new THREE.CircleGeometry(5,48),mat(0xc8b88f));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.04,-12);scene.add(plaza);let fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.5,.55,24),mat(0xb5d5d4));fountain.position.set(0,.35,-12);scene.add(fountain);let water=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.12,24),mat(0x53b7c5));water.position.set(0,.69,-12);scene.add(water);
