@@ -15,17 +15,17 @@ document.querySelector('#start').addEventListener('click',()=>{
   document.querySelector('#introText').textContent='El motor 3D todavía no ha terminado de cargar. Comprueba tu conexión y vuelve a abrir esta página en Chrome.';
  }
 });
+function showRuntimeError(message){
+ const box=document.querySelector('#message');
+ if(box){box.textContent='Error del juego: '+message;box.style.display='block';box.style.zIndex='20';}
+ const introText=document.querySelector('#introText');
+ if(introText&&!window.__afyGameReady)introText.textContent='Error técnico: '+message;
+}
 window.addEventListener('error',(event)=>{
- if(!window.__afyGameReady){
-  const detail=event.message||'Error al cargar un archivo JavaScript';
-  document.querySelector('#introText').textContent='Error técnico: '+detail;
- }
+ showRuntimeError(event.message||'Error de JavaScript');
 });
 window.addEventListener('unhandledrejection',(event)=>{
- if(!window.__afyGameReady){
-  const detail=event.reason?.message||String(event.reason||'Error desconocido');
-  document.querySelector('#introText').textContent='Error técnico al iniciar: '+detail;
- }
+ showRuntimeError(event.reason?.message||String(event.reason||'Error desconocido'));
 });
 </script>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
@@ -34,7 +34,7 @@ import * as THREE from 'three';
 const root=document.querySelector('#world'),intro=document.querySelector('#intro'),hud=document.querySelector('#hud');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd8e7);scene.fog=new THREE.Fog(0x9bd8e7,38,105);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('Chrome perdió el contexto gráfico WebGL. Cierra otras pestañas y vuelve a cargar.');});
 scene.add(new THREE.HemisphereLight(0xe5f9ff,0x8a7254,2));const sun=new THREE.DirectionalLight(0xfff0ce,2.4);sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.86});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0xd8c49a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
