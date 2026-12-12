@@ -166,7 +166,7 @@ if(!renderer){
   setMission();window.__afyMarkReady();requestAnimationFrame(frame);
  }
 }else{
- renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('WebGL se detuvo. Cambiando al modo compatible 2.5D…');location.replace(location.pathname+'?mode=2d');});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,.85));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('El motor 3D perdió temporalmente el contexto gráfico. Intentando recuperarlo…');});renderer.domElement.addEventListener('webglcontextrestored',()=>{const box=document.querySelector('#message');if(box){box.textContent='Motor 3D recuperado.';box.style.display='block';setTimeout(()=>{box.style.display='none'},1800);}});
 scene.add(new THREE.HemisphereLight(0xe5f9ff,0x8a7254,2));const sun=new THREE.DirectionalLight(0xfff0ce,2.4);sun.position.set(-18,28,12);sun.castShadow=false;scene.add(sun);
 const mat=c=>{if(!materialCache.has(c))materialCache.set(c,new THREE.MeshLambertMaterial({color:c}));return materialCache.get(c)};
 const ground=new THREE.Mesh(geo(THREE.PlaneGeometry,240,240),mat(0xd8c49a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
