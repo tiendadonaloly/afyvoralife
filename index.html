@@ -36,15 +36,38 @@ function geo(Type,...args){const key=Type.name+':'+JSON.stringify(args);let valu
 const root=document.querySelector('#world'),intro=document.querySelector('#intro'),hud=document.querySelector('#hud');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd8e7);scene.fog=new THREE.Fog(0x9bd8e7,38,105);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false});}catch(firstError){try{const fallbackCanvas=document.createElement('canvas');const fallbackContext=fallbackCanvas.getContext('webgl2',{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false});if(!fallbackContext)throw firstError;renderer=new THREE.WebGLRenderer({canvas:fallbackCanvas,context:fallbackContext,antialias:false});}catch(secondError){showRuntimeError('Chrome no pudo iniciar WebGL. Cierra otras pestañas, actualiza Chrome y comprueba que WebGL esté habilitado. Detalle: '+(secondError.message||firstError.message));throw secondError;}}renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('Chrome perdió el contexto gráfico WebGL. Cierra otras pestañas y vuelve a cargar.');});
-scene.add(new THREE.HemisphereLight(0xe5f9ff,0x8a7254,2));const sun=new THREE.DirectionalLight(0xfff0ce,2.4);sun.position.set(-18,28,12);sun.castShadow=true;scene.add(sun);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false});}catch(firstError){try{const fallbackCanvas=document.createElement('canvas');const fallbackContext=fallbackCanvas.getContext('webgl2',{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false});if(!fallbackContext)throw firstError;renderer=new THREE.WebGLRenderer({canvas:fallbackCanvas,context:fallbackContext,antialias:false});}catch(secondError){showRuntimeError('Chrome no pudo iniciar WebGL. Cierra otras pestañas, actualiza Chrome y comprueba que WebGL esté habilitado. Detalle: '+(secondError.message||firstError.message));throw secondError;}}renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('Chrome perdió el contexto gráfico WebGL. Cierra otras pestañas y vuelve a cargar.');});
+scene.add(new THREE.HemisphereLight(0xe5f9ff,0x8a7254,2));const sun=new THREE.DirectionalLight(0xfff0ce,2.4);sun.position.set(-18,28,12);sun.castShadow=false;scene.add(sun);
 const mat=c=>{if(!materialCache.has(c))materialCache.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.86}));return materialCache.get(c)};
 const ground=new THREE.Mesh(geo(THREE.PlaneGeometry,240,240),mat(0xd8c49a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const road=new THREE.Mesh(geo(THREE.PlaneGeometry,13,170),mat(0x555b60));road.rotation.x=-Math.PI/2;road.position.y=.02;scene.add(road);
 for(let z=-82;z<86;z+=7){let stripe=new THREE.Mesh(geo(THREE.PlaneGeometry,.18,3.2),mat(0xf6e7b5));stripe.rotation.x=-Math.PI/2;stripe.position.set(0,.03,z);scene.add(stripe)}
 for(const x of [-8,8]){let s=new THREE.Mesh(geo(THREE.BoxGeometry,3,.18,170),mat(0xe8d7b4));s.position.set(x,.08,0);scene.add(s)}
 const colors=[0xf1a56e,0x76b8a7,0xe7d17a,0xd98278,0x8ab8d6,0xe8dfc7,0xb6a0c9];
-function building(x,z,w,d,h,color,i){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let body=new THREE.Mesh(geo(THREE.BoxGeometry,w,h,d),mat(color));body.position.y=h/2+.12;body.castShadow=true;g.add(body);let trim=new THREE.Mesh(geo(THREE.BoxGeometry,w+.15,.22,d+.15),mat(0xf4e6c8));trim.position.y=h+.15;g.add(trim);let door=new THREE.Mesh(geo(THREE.BoxGeometry,1.05,2.15,.12),mat(0x5d4538));door.position.set(0,1.2,d/2+.07);g.add(door);for(let yy=2.4;yy<h-1;yy+=2.35)for(let xx=-w/2+1.05;xx<w/2-.5;xx+=1.8){let frame=new THREE.Mesh(geo(THREE.BoxGeometry,.92,1.25,.16),mat(0xf8e8c8));frame.position.set(xx,yy,d/2+.08);g.add(frame);let win=new THREE.Mesh(geo(THREE.BoxGeometry,.7,1.02,.18),mat(i%2?0x5e9ca8:0x6d8e9b));win.position.set(xx,yy,d/2+.17);g.add(win)}}
+// Los edificios usan instancias compartidas: conservan sus detalles y reducen miles de draw calls.
+const buildingBatches=new Map(),unitBox=geo(THREE.BoxGeometry,1,1,1),buildingDummy=new THREE.Object3D();
+function addBuildingPart(material,x,y,z,sx,sy,sz){
+ const key=material.uuid;let batch=buildingBatches.get(key);
+ if(!batch){batch={material,items:[]};buildingBatches.set(key,batch)}
+ buildingDummy.position.set(x,y,z);buildingDummy.rotation.set(0,0,0);buildingDummy.scale.set(sx,sy,sz);buildingDummy.updateMatrix();batch.items.push(buildingDummy.matrix.clone());
+}
+function building(x,z,w,d,h,color,i){
+ addBuildingPart(mat(color),x,h/2+.12,z,w,h,d);
+ addBuildingPart(mat(0xf4e6c8),x,h+.15,z,w+.15,.22,d+.15);
+ addBuildingPart(mat(0x5d4538),x,1.2,z+d/2+.07,1.05,2.15,.12);
+ for(let yy=2.4;yy<h-1;yy+=2.35)for(let xx=-w/2+1.05;xx<w/2-.5;xx+=1.8){
+  addBuildingPart(mat(0xf8e8c8),x+xx,yy,z+d/2+.08,.92,1.25,.16);
+  addBuildingPart(mat(i%2?0x5e9ca8:0x6d8e9b),x+xx,yy,z+d/2+.17,.7,1.02,.18);
+ }
+}
+function finishBuildingBatches(){
+ for(const batch of buildingBatches.values()){
+  const mesh=new THREE.InstancedMesh(unitBox,batch.material,batch.items.length);
+  for(let i=0;i<batch.items.length;i++)mesh.setMatrixAt(i,batch.items[i]);
+  mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=true;scene.add(mesh);
+ }
+ buildingBatches.clear();
+}
 for(let i=0;i<12;i++){let z=-68+i*12;building(-12,z,7,7,7+(i%3)*2,colors[i%colors.length],i);building(12,z+3,7,7,8+(i%2)*2,colors[(i+3)%colors.length],i+1)}
 
 // Calles transversales y nuevas manzanas: un barrio más amplio para explorar.
@@ -60,6 +83,7 @@ for(let side of [-1,1]){
   }
  }
 }
+finishBuildingBatches();
 
 // Señalización urbana: nombres de calles y barrios visibles dentro del mundo.
 function streetSign(label,x,y,z,rotation=0){
