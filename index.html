@@ -45,6 +45,25 @@ try{
  console.warn('AFYVORA LIFE: WebGL no está disponible; se activa el modo 2.5D.',webglError);
 }
 if(!renderer){
+ let lang='es',playerName='Armando';
+ function setLang(v){
+  lang=v;const en=v==='en';
+  document.querySelector('#tagline').textContent=en?'YOUR STORY. YOUR CHOICES. YOUR WORLD.':'TU HISTORIA. TUS DECISIONES. TU MUNDO.';
+  document.querySelector('#welcome').textContent=(en?'Welcome to Havana, ':'¡Bienvenido a La Habana, ')+playerName+'!';
+  document.querySelector('#interactButton').textContent=en?'Talk':'Hablar';
+  document.querySelector('#hint').textContent=en?'WASD or arrows: move · Drag to look · E: explore':'WASD o flechas: moverte · Arrastra para mirar · E: explorar';
+  document.querySelector('#donateText').textContent=en?'Donate':'Donar';
+  document.querySelector('#supportTitle').textContent=en?'Support the game':'Apoya el juego';
+  document.querySelector('#supportText').textContent=en?'AFYVORA LIFE will be free. Donations are voluntary.':'AFYVORA LIFE será gratuito. Las donaciones serán voluntarias.';
+  document.querySelector('#close').textContent=en?'Close':'Cerrar';
+  document.querySelector('#nameLabel').textContent=en?'Character name':'Nombre de tu personaje';
+  document.querySelector('#introText').textContent=en?'Your adventure begins in a colorful Havana.':'Tu aventura comienza en una Habana llena de color.';
+  document.querySelector('#start').textContent=en?'ENTER THE WORLD':'ENTRAR AL MUNDO';
+  document.querySelector('#subtitle').textContent=en?'YOUR STORY. YOUR CHOICES. YOUR WORLD.':'TU HISTORIA. TUS DECISIONES. TU MUNDO.';
+  document.querySelector('#languageLabel').textContent=en?'Language':'Idioma';
+  document.querySelector('#lookLabel').textContent=en?'Style':'Estilo';
+  document.querySelector('#lang').textContent=en?'ES':'EN';
+ }
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx){showRuntimeError('Este navegador no pudo iniciar ni el modo gráfico alternativo.');}
  else{
