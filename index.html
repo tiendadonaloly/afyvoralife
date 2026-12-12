@@ -37,9 +37,10 @@ const root=document.querySelector('#world'),intro=document.querySelector('#intro
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd8e7);scene.fog=new THREE.Fog(0x9bd8e7,38,105);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
 
+const force2D=new URLSearchParams(location.search).get('mode')==='2d';
 let renderer;
 try{
- renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false,precision:'mediump'});
+ if(!force2D)renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false,precision:'mediump'});
 }catch(webglError){
  renderer=null;
  console.warn('AFYVORA LIFE: WebGL no está disponible; se activa el modo 2.5D.',webglError);
@@ -151,7 +152,7 @@ if(!renderer){
   setMission();window.__afyGameReady=true;requestAnimationFrame(frame);
  }
 }else{
- renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('Chrome perdió el contexto gráfico WebGL. Cierra otras pestañas y vuelve a cargar.');});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',(event)=>{event.preventDefault();showRuntimeError('WebGL se detuvo. Cambiando al modo compatible 2.5D…');location.replace(location.pathname+'?mode=2d');});
 scene.add(new THREE.HemisphereLight(0xe5f9ff,0x8a7254,2));const sun=new THREE.DirectionalLight(0xfff0ce,2.4);sun.position.set(-18,28,12);sun.castShadow=false;scene.add(sun);
 const mat=c=>{if(!materialCache.has(c))materialCache.set(c,new THREE.MeshLambertMaterial({color:c}));return materialCache.get(c)};
 const ground=new THREE.Mesh(geo(THREE.PlaneGeometry,240,240),mat(0xd8c49a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
