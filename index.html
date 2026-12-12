@@ -142,7 +142,7 @@ if(!renderer){
    if(stage<8){const target=stage>=3&&stage<=5?places[stage-3]:stage===7?places[3]:null;if(target){const p=project(target.x,target.z,3);ctx.fillStyle='#ffe16b';ctx.beginPath();ctx.arc(p.x,p.y-20,8+Math.sin(elapsed2*4)*2,0,Math.PI*2);ctx.fill()}}
   }
   function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;elapsed2+=dt;
-   if(started){let f=-jy,s=jx;if(held.w||held.arrowup)f=1;if(held.s||held.arrowdown)f=-1;if(held.a||held.arrowleft)s=-1;if(held.d||held.arrowright)s=1;if(f||s){const a=yaw,dx=s*Math.cos(a)-f*Math.sin(a),dz=s*Math.sin(a)+f*Math.cos(a),len=Math.hypot(dx,dz)||1;px+=dx/len*dt*7;pz+=dz/len*dt*7;px=Math.max(-78,Math.min(78,px));pz=Math.max(-88,Math.min(88,pz))}
+   if(started){let f=-jy,s=jx;if(held.w||held.arrowup)f=1;if(held.s||held.arrowdown)f=-1;if(held.a||held.arrowleft)s=-1;if(held.d||held.arrowright)s=1;if(f||s){const baseX=s-f,baseZ=-s-f,a=yaw,dx=baseX*Math.cos(a)-baseZ*Math.sin(a),dz=baseX*Math.sin(a)+baseZ*Math.cos(a),len=Math.hypot(dx,dz)||1;px+=dx/len*dt*7;pz+=dz/len*dt*7;px=Math.max(-78,Math.min(78,px));pz=Math.max(-88,Math.min(88,pz))}
     if(stage>=3&&stage<=5){const t=places[stage-3];if(Math.hypot(px-t.x,pz-t.z)<8){show((lang==='es'?'Lugar descubierto: ':'Location discovered: ')+t.n);stage++;setMission()}}
     if(stage===7&&Math.hypot(px,pz+12)<8){show(lang==='es'?'¡Has completado el primer recorrido!':'You completed your first journey!');stage++;setMission()}
     if(elapsed2>callAt){show(lang==='es'?'¡El maní, el maní! ¡A 50 pesos! ¡Pan de flauta a 400!':'Peanuts! 50 pesos! Cuban bread! 400!');callAt=elapsed2+48}
