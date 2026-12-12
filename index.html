@@ -84,7 +84,7 @@ if(!renderer){
    if(stage===0&&near&&near.d<7&&near.family){stage++;show(lang==='es'?'Rosa: ¡Qué bueno que llegaste! Ve a conocer a Lucía.':'Rosa: So glad you arrived! Go meet Lucia.');}
    else if(stage===1&&near&&near.d<7&&!near.family){stage++;show(lang==='es'?near.n+': ¡Bienvenido al barrio! Saluda al vendedor.':near.n+': Welcome! Say hello to the street vendor.');}
    else if(stage===2&&vd<8){stage++;show(lang==='es'?'Vendedor: ¡Maní a 50 pesos y pan de flauta a 400!':'Vendor: Peanuts for 50 pesos and Cuban bread for 400!');}
-   else if(stage===6&&near&&near.d<7&&near.family){stage++;show(lang==='es?'Rosa: ¡Me alegra que hayas conocido el barrio!':'Rosa: I am glad you explored the neighborhood!');}
+   else if(stage===6&&near&&near.d<7&&near.family){stage++;show(lang==='es'?'Rosa: ¡Me alegra que hayas conocido el barrio!':'Rosa: I am glad you explored the neighborhood!');}
    else if(near&&near.d<7){show(lang==='es'?near.n+': ¡Qué bueno verte por aquí!':' '+near.n+': Good to see you!');}
    else if(vd<8){show(lang==='es'?'Vendedor: ¡El maní, el maní!':'Vendor: Peanuts, peanuts!');}
    else show(lang==='es'?'Explora el barrio y conoce a sus vecinos.':'Explore the neighborhood and meet its people.');
