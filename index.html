@@ -78,7 +78,11 @@ if(!renderer){
   const people=[{x:-5,z:-5,n:'Rosa',family:true},{x:5,z:-19,n:'Lucía'},{x:-10,z:8,n:'Mateo'},{x:10,z:23,n:'Yadira'},{x:-22,z:-25,n:'Daniel'},{x:24,z:-10,n:'Sofía'},{x:34,z:19,n:'Leo'},{x:-34,z:37,n:'Camila'},{x:20,z:48,n:'Ernesto'},{x:-25,z:48,n:'María'}];
   let px=0,pz=8,yaw=0,started=false,stage=0,elapsed2=0,last=performance.now(),message='',messageUntil=0,callAt=35;
   const held={},joy=document.querySelector('#joystick'),knob=document.querySelector('#stick');let jx=0,jy=0,jid=null,dragging=false,lastPointer=0;
-  const show=(v)=>{message=v;messageUntil=elapsed2+4.5;const box=document.querySelector('#message');box.textContent=v;box.style.display='block'};
+  let soundOn=false;
+  function speak2(v){if(!soundOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang=lang==='es'?'es-ES':'en-US';u.rate=.96;u.pitch=1;window.speechSynthesis.speak(u)}
+  function updateSound2(){document.querySelector('#sound').textContent=lang==='es'?(soundOn?'♪ Sonido: ON':'♪ Sonido: OFF'):(soundOn?'♪ Sound: ON':'♪ Sound: OFF')}
+  document.querySelector('#sound').onclick=()=>{soundOn=!soundOn;if(!soundOn&&'speechSynthesis' in window)window.speechSynthesis.cancel();updateSound2();if(soundOn)speak2(lang==='es'?'Sonido activado':'Sound enabled')};
+  const show=(v)=>{message=v;messageUntil=elapsed2+4.5;const box=document.querySelector('#message');box.textContent=v;box.style.display='block';speak2(v)};
   const setMission=()=>{document.querySelector('#missionTitle').textContent=stage>=8?(lang==='es'?'CAPÍTULO 1 COMPLETADO':'CHAPTER 1 COMPLETE'):(lang==='es'?'CAPÍTULO 1 · LA HABANA':'CHAPTER 1 · HAVANA');document.querySelector('#missionText').textContent=stage>=8?(lang==='es'?'Primer recorrido completado. La aventura continúa.':'First journey complete. The adventure continues.'):(lang==='es'?missions[stage]:missionsEN[stage]);};
   function interact2(){
    const near=people.map(p=>({...p,d:Math.hypot(px-p.x,pz-p.z)})).sort((a,b)=>a.d-b.d)[0],vd=Math.hypot(px-4,pz+4);
@@ -93,7 +97,7 @@ if(!renderer){
   }
   document.querySelector('#start').onclick=()=>{playerName=document.querySelector('#playerName').value.trim()||'Armando';lang=document.querySelector('#language').value;started=true;intro.style.display='none';hud.style.display='block';setLang(lang);setMission();};
   document.querySelector('#interactButton').onclick=interact2;
-  document.querySelector('#lang').onclick=()=>{setLang(lang==='es'?'en':'es');setMission()};
+  document.querySelector('#lang').onclick=()=>{setLang(lang==='es'?'en':'es');setMission();updateSound2()};
   addEventListener('keydown',e=>{held[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&started)interact2()});
   addEventListener('keyup',e=>held[e.key.toLowerCase()]=false);
   canvas.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.65){dragging=true;lastPointer=e.clientX;canvas.setPointerCapture(e.pointerId)}});
